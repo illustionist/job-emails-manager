@@ -30,3 +30,15 @@ test('DECISION_KEYWORDS map user cell input to gate resolutions', () => {
   expect(C.DECISION_KEYWORDS.SUBMIT).toBe('submission');
   expect(C.DECISION_KEYWORDS.PRIMARY).toBe('contact-choice');
 });
+
+test('Interviews tab schema tracks scheduled interviews for the spacing rule', () => {
+  expect(C.SCHEMAS.Interviews[0]).toBe('interviewId');
+  expect(C.SCHEMAS.Interviews).toEqual(
+    expect.arrayContaining(['clusterId', 'vendorId', 'kind', 'slotStart', 'slotEnd', 'status'])
+  );
+});
+
+test('INTERVIEW_KINDS includes technical and recruiter-call', () => {
+  expect(C.INTERVIEW_KINDS.TECHNICAL).toBe('technical');
+  expect(C.INTERVIEW_KINDS.RECRUITER_CALL).toBe('recruiter-call');
+});

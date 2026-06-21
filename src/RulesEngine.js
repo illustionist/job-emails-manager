@@ -1,12 +1,15 @@
 // src/RulesEngine.js — pure decision authority. AI advises (extraction); rules decide.
-// decide(ctx) -> Decision. ctx = { extraction, cluster, vendor, config, matrixFullyCovered?, schedulingInWindow? }
+// decide(ctx) -> Decision. ctx = { extraction, cluster, vendor, config, matrixFullyCovered?, schedulingValid? (or schedulingInWindow?) }
 
 function makeRulesEngine(deps) {
   var C = (typeof require !== 'undefined') ? require('./Contracts') : { TYPES: TYPES, ACTIONS: ACTIONS, GATE_TYPES: GATE_TYPES, CLUSTER_TYPES: CLUSTER_TYPES, AUTO_SEND_TYPES: AUTO_SEND_TYPES };
+  var EP = (typeof require !== 'undefined') ? require('./EmploymentPolicy') : { makeEmploymentPolicy: makeEmploymentPolicy };
   var negotiator = deps.negotiator;
+  var employmentPolicy = deps.employmentPolicy || EP.makeEmploymentPolicy();
 
   function hold(reason) { return { action: C.ACTIONS.HOLD, reason: reason, labelKey: 'review' }; }
   function send(reason) { return { action: C.ACTIONS.SEND, reason: reason, labelKey: 'sent' }; }
+  function sendAs(replyType, reason) { return { action: C.ACTIONS.SEND, replyType: replyType, reason: reason, labelKey: 'sent' }; }
   function gate(gateType, reason) { return { action: C.ACTIONS.GATE, gateType: gateType, reason: reason, labelKey: 'gate' }; }
   function counter(rate, reason) { return { action: C.ACTIONS.COUNTER, counterRate: rate, reason: reason, labelKey: 'sent' }; }
 
@@ -16,6 +19,11 @@ function makeRulesEngine(deps) {
 
       // --- Hard guards first (these override type defaults) ---
       if (e.confidence < cfg.confidenceThreshold) return hold('confidence ' + e.confidence + ' < threshold ' + cfg.confidenceThreshold);
+
+      // --- Employment type: C2C-only (no workable option) -> polite decline ---
+      var emp = employmentPolicy.resolve({ employmentTypes: e.employmentTypes || [], config: cfg });
+      if (!emp.allowed) return sendAs(C.TYPES.POLITE_DECLINE, 'employment not workable: ' + emp.reason);
+
       if (e.requestsId) return hold('requests ID — ID only on a held draft, never auto-sent');
 
       // --- Same-org duplicate: do not auto-engage; ask user to pick contact ---
@@ -33,18 +41,19 @@ function makeRulesEngine(deps) {
       if (t === C.TYPES.RTR_REQUEST) return hold('right-to-represent: hold for review');
       if (t === C.TYPES.OTHER) return hold('unclear/other: hold for review');
 
-      // --- Salary negotiation ---
+      // --- Salary negotiation (band scaled to the chosen employment type) ---
       if (t === C.TYPES.SALARY_NEGOTIATION) {
         var offered = e.payRate ? e.payRate.amount : null;
-        var r = negotiator.counter({ offered: offered, vendor: ctx.vendor || { rounds: 0 }, rate: cfg.rate });
-        if (!r.withinBand) return hold(r.reason);
-        if (r.atOrAboveTarget) return gate(C.GATE_TYPES.RATE_ACCEPTANCE, 'offer at/above target: ' + r.reason);
-        return counter(r.counterRate, r.reason);
+        var r = negotiator.counter({ offered: offered, vendor: ctx.vendor || { rounds: 0 }, rate: emp.band });
+        if (!r.withinBand) return hold('[' + emp.chosenType + '] ' + r.reason);
+        if (r.atOrAboveTarget) return gate(C.GATE_TYPES.RATE_ACCEPTANCE, '[' + emp.chosenType + '] offer at/above target: ' + r.reason);
+        return counter(r.counterRate, '[' + emp.chosenType + '] ' + r.reason);
       }
 
-      // --- Interview scheduling: only inside preferred windows ---
+      // --- Interview scheduling: requires a calendar-validated slot ---
       if (t === C.TYPES.INTERVIEW_SCHEDULING) {
-        return ctx.schedulingInWindow ? send('scheduling within preferred window') : hold('scheduling outside preferred window');
+        var valid = (ctx.schedulingValid != null) ? ctx.schedulingValid : ctx.schedulingInWindow;
+        return valid ? send('scheduling: a valid calendar slot was found') : hold('scheduling: no valid calendar slot (window/lead/buffer/conflict)');
       }
 
       // --- Skill matrix: auto-send only if fully covered by Answer Library ---

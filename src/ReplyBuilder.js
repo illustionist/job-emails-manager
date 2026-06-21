@@ -15,9 +15,14 @@ function makeReplyBuilder() {
   return {
     build: function (input) {
       var e = input.extraction, cfg = input.config, d = input.decision;
-      var t = e.type, body = '', attachments = [];
+      // A decision may override the reply type (e.g. a C2C ask-for-details becomes a decline).
+      var t = (d && d.replyType) || e.type, body = '', attachments = [];
+      var isC2cOnly = (e.employmentTypes || []).map(function (s) { return String(s).toLowerCase(); }).some(function (s) { return s.indexOf('c2c') !== -1; })
+        && !(e.employmentTypes || []).some(function (s) { var x = String(s).toLowerCase(); return x.indexOf('w2') !== -1 || x.indexOf('1099') !== -1; });
 
-      if (t === C.TYPES.EMAIL_NOT_CALL || e.wantsCall) {
+      if (t === C.TYPES.POLITE_DECLINE && isC2cOnly) {
+        body = 'Thanks for thinking of me. I can only engage on a W2 or 1099 basis (not Corp-to-Corp), so I\'ll have to pass on this one — but please keep me in mind for W2/1099 roles that match my stack.';
+      } else if (t === C.TYPES.EMAIL_NOT_CALL || (e.wantsCall && t !== C.TYPES.INTERVIEW_SCHEDULING && t !== C.TYPES.POLITE_DECLINE)) {
         body = 'Thanks for reaching out about the ' + (e.role || 'role') + '. ' + cfg.phoneBoundaryWording;
       } else if (t === C.TYPES.ASK_FOR_DETAILS) {
         body = "Happy to share more — I've attached my resume. Could you confirm the end client, rate, contract length, and whether it's fully remote?";

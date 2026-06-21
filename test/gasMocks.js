@@ -87,6 +87,15 @@ function makeDriveMock(files = {}) {
   };
 }
 
+function makeCalendarMock(events = []) {
+  const cal = {
+    getEvents: (start, end) => events
+      .filter((e) => e.start < end && start < e.end)
+      .map((e) => ({ getStartTime: () => e.start, getEndTime: () => e.end, getTitle: () => e.title })),
+  };
+  return { getDefaultCalendar: () => cal, getCalendarById: () => cal, _cal: cal };
+}
+
 function makeUrlFetchMock(responses = []) {
   let i = 0;
   const fn = (url, opts) => {
@@ -98,4 +107,4 @@ function makeUrlFetchMock(responses = []) {
   return fn;
 }
 
-module.exports = { makeGmailMock, makeThreadMock, makeMessageMock, makeSpreadsheetMock, makeSheetMock, makeDriveMock, makeUrlFetchMock };
+module.exports = { makeGmailMock, makeThreadMock, makeMessageMock, makeSpreadsheetMock, makeSheetMock, makeDriveMock, makeCalendarMock, makeUrlFetchMock };

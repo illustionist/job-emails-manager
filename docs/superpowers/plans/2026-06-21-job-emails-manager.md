@@ -3163,3 +3163,25 @@ The build is structured for **ultracode** (parallel multi-agent execution):
 - **Phase 3 (sequential):** Task 20 (orchestrator) → 21 (setup) → 22 (manual dryRun validation).
 
 Each task is self-contained TDD (write test → see it fail → implement → see it pass → commit), so a fresh agent can execute any Phase-2 task with zero cross-task context.
+
+---
+
+## Addendum (2026-06-21): Employment types + calendar-validated scheduling
+
+Built test-first after the initial implementation, per follow-up requirements.
+
+**Employment types (W2 / 1099 / C2C):**
+- New pure module `src/EmploymentPolicy.js` — resolves offered employment types against `config.employment` and returns the effective rate band. **W2** = base band; **1099** = base band × multiplier (default 1.25, whole band); **C2C** = not workable.
+- `config.employment = { types: { w2:{allowed,multiplier}, '1099':{...}, c2c:{allowed:false} }, prefer:[...] }`.
+- Extraction gains `employmentTypes: string[]`.
+- `RulesEngine`: a **C2C-only** opportunity (no workable type offered) → auto-send a **polite decline** via `decision.replyType = 'polite-decline'`; mixed offers proceed on the preferred allowed type; salary negotiation uses the **type-scaled band** (so a 1099 offer below the uplifted floor holds even if it would pass under W2).
+- `ReplyBuilder` honors `decision.replyType` and tailors the C2C decline to mention "W2 or 1099 only".
+
+**Calendar-validated interview scheduling:**
+- New pure module `src/Scheduler.js` + thin `src/CalendarAdapter.js` (CalendarApp wrapper).
+- Window: **Mon–Fri 11:30–18:00 ET** (`config.interviewWindows`, evaluated in `config.calendar.timezone`).
+- Rules: slot must be in-window, free of calendar conflicts; **technical interviews** (1st/2nd round) additionally need **≥24h lead** (`technicalLeadHours`) and **≥1h spacing** (`technicalBufferMinutes`) from other technical interviews — both this system's tracked interviews (`Interviews` tab) and calendar events whose title matches `technicalKeywords`. Recruiter/manager calls skip lead time and spacing.
+- Extraction gains `interviewKind` and `proposedSlots[]`; `RulesEngine` reads `schedulingValid` (computed by the orchestrator from the Scheduler) and only auto-confirms when a valid slot exists. Accepted technical interviews are recorded to the `Interviews` tab for future spacing checks.
+- Manifest: timezone → `America/New_York`, added `calendar.readonly` scope.
+
+**Config security note:** `anthropic.apiKeyProp` is the NAME of a Script Property (`ANTHROPIC_API_KEY`), never the key itself. A key pasted directly into this field must be rotated.

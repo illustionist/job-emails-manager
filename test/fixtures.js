@@ -6,7 +6,28 @@ const config = {
   bioLine: 'Senior Java/Cloud engineer, contract.',
   criteria: { titles: ['java developer', 'backend engineer'], stack: ['java', 'spring', 'aws'], remoteOnly: true, contractTypes: ['contract'], locations: ['remote', 'us'] },
   rate: { floor: 70, target: 85, ceiling: 95, maxAutoRounds: 3, currency: 'USD', unit: 'hour' },
-  interviewWindows: [{ day: 'Tue', start: '09:00', end: '12:00' }, { day: 'Thu', start: '13:00', end: '16:00' }],
+  employment: {
+    types: {
+      w2: { allowed: true, multiplier: 1 },
+      '1099': { allowed: true, multiplier: 1.25 },
+      c2c: { allowed: false, multiplier: null },
+    },
+    prefer: ['w2', '1099'],
+  },
+  interviewWindows: [
+    { day: 'Mon', start: '11:30', end: '18:00' },
+    { day: 'Tue', start: '11:30', end: '18:00' },
+    { day: 'Wed', start: '11:30', end: '18:00' },
+    { day: 'Thu', start: '11:30', end: '18:00' },
+    { day: 'Fri', start: '11:30', end: '18:00' },
+  ],
+  calendar: {
+    id: 'primary',
+    timezone: 'America/New_York',
+    technicalLeadHours: 24,
+    technicalBufferMinutes: 60,
+    technicalKeywords: ['technical', 'interview', 'coding', 'tech screen', 'panel'],
+  },
   phoneBoundaryWording: "I'm heads-down on a delivery and best reached by email right now.",
   drive: { resumeFolderId: 'RESUME_FOLDER', resumeFileId: 'RESUME_PDF', idFileId: 'ID_PDF' },
   confidenceThreshold: 0.8,
@@ -30,13 +51,19 @@ const extraction = {
   submission: base({ type: C.TYPES.CLIENT_SUBMISSION }),
   lowConfidence: base({ type: C.TYPES.ASK_FOR_DETAILS, confidence: 0.4 }),
   notCall: base({ type: C.TYPES.EMAIL_NOT_CALL, wantsCall: true }),
+  c2cOnly: base({ type: C.TYPES.ASK_FOR_DETAILS, employmentTypes: ['c2c'] }),
+  w2AndC2c: base({ type: C.TYPES.SALARY_NEGOTIATION, mentionsSalary: true, employmentTypes: ['w2', 'c2c'], payRate: { amount: 75, currency: 'USD', unit: 'hour' } }),
+  contractor1099: base({ type: C.TYPES.SALARY_NEGOTIATION, mentionsSalary: true, employmentTypes: ['1099'], payRate: { amount: 110, currency: 'USD', unit: 'hour' } }),
+  technicalInterview: base({ type: C.TYPES.INTERVIEW_SCHEDULING, wantsCall: true, interviewKind: 'technical', proposedSlots: ['2026-06-25T16:00:00Z'] }),
+  recruiterCall: base({ type: C.TYPES.INTERVIEW_SCHEDULING, wantsCall: true, interviewKind: 'recruiter-call', proposedSlots: ['2026-06-22T16:00:00Z'] }),
 };
 
 function base(o = {}) {
   return {
     type: C.TYPES.OTHER, company: 'Vendor LLC', endClient: 'Acme Corp', role: 'Java Developer', location: 'Remote',
-    payRate: null, contract: 'contract', wantsCall: false, mentionsSalary: false, requestsId: false,
-    hasInlineMatrix: false, handoffSignal: false, fingerprint: fp(), fitScore: 0.8, confidence: 0.9, ...o,
+    payRate: null, contract: 'contract', employmentTypes: [], wantsCall: false, mentionsSalary: false, requestsId: false,
+    hasInlineMatrix: false, handoffSignal: false, interviewKind: null, proposedSlots: [],
+    fingerprint: fp(), fitScore: 0.8, confidence: 0.9, ...o,
   };
 }
 

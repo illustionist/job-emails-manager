@@ -79,3 +79,51 @@ test('same-org duplicate cluster -> contact-choice gate', () => {
   expect(d.action).toBe(C.ACTIONS.GATE);
   expect(d.gateType).toBe(C.GATE_TYPES.CONTACT_CHOICE);
 });
+
+// --- Employment type handling ---
+
+test('C2C-only role -> auto-send a polite decline', () => {
+  const d = engine.decide(ctx(F.extraction.c2cOnly));
+  expect(d.action).toBe(C.ACTIONS.SEND);
+  expect(d.replyType).toBe(C.TYPES.POLITE_DECLINE);
+  expect(d.reason).toMatch(/c2c/i);
+});
+
+test('mixed W2/C2C negotiation proceeds on the W2 band (not declined)', () => {
+  const d = engine.decide(ctx(F.extraction.w2AndC2c, { vendor: { rounds: 0 } }));
+  expect(d.action).toBe(C.ACTIONS.COUNTER);
+});
+
+test('1099 negotiation below the uplifted floor holds (would pass under the W2 band)', () => {
+  const ext = { ...F.extraction.contractor1099, payRate: { amount: 80, currency: 'USD', unit: 'hour' } };
+  const d = engine.decide(ctx(ext, { vendor: { rounds: 0 } }));
+  expect(d.action).toBe(C.ACTIONS.HOLD);
+  expect(d.reason).toMatch(/floor/i);
+});
+
+test('1099 negotiation within the uplifted band counters toward the uplifted ceiling', () => {
+  const ext = { ...F.extraction.contractor1099, payRate: { amount: 95, currency: 'USD', unit: 'hour' } };
+  const d = engine.decide(ctx(ext, { vendor: { rounds: 0 } }));
+  expect(d.action).toBe(C.ACTIONS.COUNTER);
+  expect(d.counterRate).toBeGreaterThan(95);
+  expect(d.counterRate).toBeLessThanOrEqual(118.75); // 1099 ceiling (95 * 1.25)
+});
+
+test('1099 offer at/above the uplifted target gates for rate acceptance', () => {
+  const ext = { ...F.extraction.contractor1099, payRate: { amount: 110, currency: 'USD', unit: 'hour' } };
+  const d = engine.decide(ctx(ext, { vendor: { rounds: 0 } }));
+  expect(d.action).toBe(C.ACTIONS.GATE);
+  expect(d.gateType).toBe(C.GATE_TYPES.RATE_ACCEPTANCE);
+});
+
+// --- Calendar-validated scheduling ---
+
+test('interview-scheduling auto-sends when schedulingValid is true', () => {
+  const d = engine.decide(ctx(F.extraction.technicalInterview, { schedulingValid: true }));
+  expect(d.action).toBe(C.ACTIONS.SEND);
+});
+
+test('interview-scheduling holds when schedulingValid is false', () => {
+  const d = engine.decide(ctx(F.extraction.technicalInterview, { schedulingValid: false }));
+  expect(d.action).toBe(C.ACTIONS.HOLD);
+});

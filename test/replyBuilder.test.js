@@ -38,3 +38,9 @@ test('stall reply keeps the vendor warm without declining', () => {
   expect(r.body).toMatch(/in touch|hold|warm|circle back/i);
   expect(r.body).not.toMatch(/decline|no longer|not interested/i);
 });
+
+test('honors decision.replyType override: a C2C ask-for-details becomes a W2/1099 decline', () => {
+  const r = rb.build({ decision: { action: C.ACTIONS.SEND, replyType: C.TYPES.POLITE_DECLINE }, extraction: F.extraction.c2cOnly, config: F.config });
+  expect(r.body).toMatch(/W2|1099/);
+  expect(r.attachments).toEqual([]); // a decline never attaches the resume
+});

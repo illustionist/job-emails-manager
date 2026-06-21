@@ -56,6 +56,8 @@ var TYPES = {
 var ACTIONS = { SEND: 'send', COUNTER: 'counter', HOLD: 'hold', GATE: 'gate' };
 var GATE_TYPES = { RATE_ACCEPTANCE: 'rate-acceptance', SUBMISSION: 'submission', CONTACT_CHOICE: 'contact-choice' };
 var CLUSTER_TYPES = { VENDOR_COMPETITION: 'vendor-competition', SAME_ORG: 'same-org', NEW: 'new' };
+var INTERVIEW_KINDS = { TECHNICAL: 'technical', RECRUITER_CALL: 'recruiter-call', MANAGER_CALL: 'manager-call', OTHER: 'other' };
+var EMPLOYMENT_TYPES = { W2: 'w2', C2C: 'c2c', T1099: '1099' };
 var STAGES = {
   NEW: 'new', DETAILS: 'details', SCREENING: 'screening', NEGOTIATION: 'negotiation',
   INTERVIEW: 'interview', GATE_PENDING: 'gate-pending', SUBMITTED: 'submitted', CLOSED: 'closed',
@@ -75,8 +77,9 @@ var SCHEMAS = {
   Vendors: ['vendorId', 'clusterId', 'org', 'recruiter', 'recruiterEmail', 'threadId', 'currentRate', 'rounds', 'stallState', 'stage', 'rtrStatus', 'lastActivity'],
   Pipeline: ['clusterId', 'endClient', 'role', 'vendor', 'recruiter', 'currentRate', 'contract', 'stage', 'rtrStatus', 'fitScore', 'leader', 'lastActivity', 'priorityScore', 'pendingGate', 'decision', 'nextAction'],
   Profile: ['section', 'key', 'value'],
+  Interviews: ['interviewId', 'clusterId', 'vendorId', 'kind', 'slotStart', 'slotEnd', 'status', 'createdAt'],
 };
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { TYPES, ACTIONS, GATE_TYPES, CLUSTER_TYPES, STAGES, AUTO_SEND_TYPES, DECISION_KEYWORDS, SCHEMAS };
+  module.exports = { TYPES, ACTIONS, GATE_TYPES, CLUSTER_TYPES, INTERVIEW_KINDS, EMPLOYMENT_TYPES, STAGES, AUTO_SEND_TYPES, DECISION_KEYWORDS, SCHEMAS };
 }
