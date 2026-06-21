@@ -1,0 +1,17 @@
+{
+  "name": "job-emails-manager",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Apps Script recruiter-email automation",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "push": "clasp push",
+    "pull": "clasp pull",
+    "logs": "clasp logs --watch"
+  },
+  "devDependencies": {
+    "@google/clasp": "^2.4.2",
+    "jest": "^29.7.0"
+  }
+}
