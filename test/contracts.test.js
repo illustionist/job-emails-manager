@@ -42,3 +42,11 @@ test('INTERVIEW_KINDS includes technical and recruiter-call', () => {
   expect(C.INTERVIEW_KINDS.TECHNICAL).toBe('technical');
   expect(C.INTERVIEW_KINDS.RECRUITER_CALL).toBe('recruiter-call');
 });
+
+test('RATE_INQUIRY reply type exists for disclose-first openings', () => {
+  expect(C.TYPES.RATE_INQUIRY).toBe('rate-inquiry');
+});
+
+test('Pipeline tracks the compensation basis (hour vs year) for readability', () => {
+  expect(C.SCHEMAS.Pipeline).toContain('basis');
+});

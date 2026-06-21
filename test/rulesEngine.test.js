@@ -127,3 +127,37 @@ test('interview-scheduling holds when schedulingValid is false', () => {
   const d = engine.decide(ctx(F.extraction.technicalInterview, { schedulingValid: false }));
   expect(d.action).toBe(C.ACTIONS.HOLD);
 });
+
+// --- Disclose-first + annual salary negotiation ---
+
+test('salary negotiation with no disclosed number asks the recruiter to disclose first', () => {
+  const d = engine.decide(ctx(F.extraction.annualNoNumber));
+  expect(d.action).toBe(C.ACTIONS.SEND);
+  expect(d.replyType).toBe(C.TYPES.RATE_INQUIRY);
+});
+
+test('annual offer below target counters on the annual band', () => {
+  const d = engine.decide(ctx(F.extraction.annualOffer, { vendor: { rounds: 0 } }));
+  expect(d.action).toBe(C.ACTIONS.COUNTER);
+  expect(d.counterRate).toBeGreaterThan(200000);
+  expect(d.counterRate).toBeLessThanOrEqual(300000); // annual ceiling, not the hourly one
+});
+
+test('annual offer at/above target gates for rate acceptance', () => {
+  const d = engine.decide(ctx(F.extraction.annualHighOffer));
+  expect(d.action).toBe(C.ACTIONS.GATE);
+  expect(d.gateType).toBe(C.GATE_TYPES.RATE_ACCEPTANCE);
+});
+
+test('annual offer below the annual floor holds', () => {
+  const ext = { ...F.extraction.annualOffer, payRate: { amount: 150000, currency: 'USD', unit: 'year' } };
+  const d = engine.decide(ctx(ext, { vendor: { rounds: 0 } }));
+  expect(d.action).toBe(C.ACTIONS.HOLD);
+  expect(d.reason).toMatch(/floor/i);
+});
+
+test('annual negotiation evaluates BASE salary, ignoring an attached bonus', () => {
+  // base 210000 is below the 235000 target -> counter, even though base+bonus would exceed it
+  const d = engine.decide(ctx(F.extraction.annualWithBonus, { vendor: { rounds: 0 } }));
+  expect(d.action).toBe(C.ACTIONS.COUNTER);
+});

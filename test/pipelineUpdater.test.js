@@ -41,3 +41,15 @@ test('pendingGate is mirrored to the pipeline row', () => {
   const pipe = store.readTable('Pipeline');
   expect(pipe[0].pendingGate).toBe(C.GATE_TYPES.SUBMISSION);
 });
+
+test('records compensation basis and scores annual rates against the annual band', () => {
+  const { store, updater } = setup();
+  const cluster = { ...F.cluster.newCluster };
+  const vendor = { vendorId: 'VX', clusterId: cluster.clusterId, org: 'Vendor X', recruiter: 'Lee', recruiterEmail: 'lee@x.com', threadId: 'tX', currentRate: null, rounds: 0, stallState: 'active', stage: C.STAGES.NEGOTIATION, rtrStatus: '' };
+  updater.update({ cluster, vendor, extraction: F.extraction.annualOffer, stage: C.STAGES.NEGOTIATION });
+  const pipe = store.readTable('Pipeline');
+  expect(pipe[0].basis).toBe('year');
+  expect(Number(pipe[0].currentRate)).toBe(200000);
+  // 200k vs 185k-300k band -> mid; must not be saturated at 1
+  expect(Number(pipe[0].priorityScore)).toBeLessThan(1);
+});

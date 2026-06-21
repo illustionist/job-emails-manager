@@ -5,8 +5,10 @@ var CONFIG = {
   name: 'Christian Ceballos',
   bioLine: 'Senior Principal architect in Data, AI, Analytics and Java/Cloud engineering available for contractot fulltime roles.',
   criteria: { titles: ['AI architect', 'Principal architect', 'Data architect', 'Agentic AI architect'], stack: ['AI','Agents','Gen AI','GCP','Azure','data','Vertex AI','databricks','AI Studio','Claude','Gemini','OpenAI','python','golang','rust','java', 'spring', 'aws'], remoteOnly: true, contractTypes: ['contract', 'fulltime', 'part time'], locations: ['remote', 'us'] },
-  // W2 base rate band (hourly). Other employment types scale this band, see `employment`.
+  // W2 base rate band (hourly contract roles). Other employment types scale this band, see `employment`.
   rate: { floor: 80, target: 100, ceiling: 130, maxAutoRounds: 3, currency: 'USD', unit: 'hour' },
+  // Annual BASE-salary band (FTE roles), "+ benefits". Negotiation targets base; bonus is secondary.
+  salary: { floor: 185000, target: 235000, ceiling: 300000, maxAutoRounds: 3, currency: 'USD', unit: 'year' },
   // Employment types: W2 base, 1099 = base x1.25, C2C not workable (auto-declined).
   employment: {
     types: {
@@ -51,6 +53,8 @@ function validateConfig(cfg) {
   if (!cfg.rate || cfg.rate.floor >= cfg.rate.ceiling) errors.push('rate.floor must be < rate.ceiling');
   if (cfg.rate && (cfg.rate.target < cfg.rate.floor || cfg.rate.target > cfg.rate.ceiling)) errors.push('rate.target must be within [floor, ceiling]');
   if (!cfg.rate || cfg.rate.maxAutoRounds < 1) errors.push('rate.maxAutoRounds must be >= 1');
+  if (!cfg.salary || cfg.salary.floor >= cfg.salary.ceiling) errors.push('salary.floor must be < salary.ceiling (annual band)');
+  if (cfg.salary && (cfg.salary.target < cfg.salary.floor || cfg.salary.target > cfg.salary.ceiling)) errors.push('salary.target must be within [floor, ceiling]');
   var needLabels = ['processed', 'sent', 'review', 'gate', 'ignored'];
   needLabels.forEach(function (k) { if (!cfg.labels || !cfg.labels[k]) errors.push('labels.' + k + ' is required'); });
   if (!cfg.sheetId || /^PUT_/.test(cfg.sheetId)) errors.push('sheetId must be set');

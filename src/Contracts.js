@@ -51,6 +51,9 @@ var TYPES = {
   OFFER: 'offer',
   RTR_REQUEST: 'rtr-request',
   OTHER: 'other',
+  // Reply-only type (never produced by the classifier): used as a decision.replyType
+  // to ask a recruiter to disclose their number before we reveal ours.
+  RATE_INQUIRY: 'rate-inquiry',
 };
 
 var ACTIONS = { SEND: 'send', COUNTER: 'counter', HOLD: 'hold', GATE: 'gate' };
@@ -75,7 +78,7 @@ var SCHEMAS = {
   AnswerLibrary: ['skill', 'values', 'proficiency', 'preferred_phrasing', 'source', 'last_updated'],
   Opportunities: ['clusterId', 'type', 'endClient', 'role', 'location', 'reqId', 'leaderVendorId', 'pendingGate', 'decision', 'createdAt', 'updatedAt'],
   Vendors: ['vendorId', 'clusterId', 'org', 'recruiter', 'recruiterEmail', 'threadId', 'currentRate', 'rounds', 'stallState', 'stage', 'rtrStatus', 'lastActivity'],
-  Pipeline: ['clusterId', 'endClient', 'role', 'vendor', 'recruiter', 'currentRate', 'contract', 'stage', 'rtrStatus', 'fitScore', 'leader', 'lastActivity', 'priorityScore', 'pendingGate', 'decision', 'nextAction'],
+  Pipeline: ['clusterId', 'endClient', 'role', 'vendor', 'recruiter', 'currentRate', 'basis', 'contract', 'stage', 'rtrStatus', 'fitScore', 'leader', 'lastActivity', 'priorityScore', 'pendingGate', 'decision', 'nextAction'],
   Profile: ['section', 'key', 'value'],
   Interviews: ['interviewId', 'clusterId', 'vendorId', 'kind', 'slotStart', 'slotEnd', 'status', 'createdAt'],
 };

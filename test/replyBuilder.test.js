@@ -44,3 +44,29 @@ test('honors decision.replyType override: a C2C ask-for-details becomes a W2/109
   expect(r.body).toMatch(/W2|1099/);
   expect(r.attachments).toEqual([]); // a decline never attaches the resume
 });
+
+test('ask-for-details opener attaches the resume AND asks them to disclose salary/rate first', () => {
+  const r = rb.build({ decision: { action: C.ACTIONS.SEND }, extraction: F.extraction.askForDetails, config: F.config });
+  expect(r.attachments).toContain('resume');
+  expect(r.body).toMatch(/salary|rate/i);
+});
+
+test('rate-inquiry reply asks the recruiter to share their number without revealing ours', () => {
+  const ext = { ...F.extraction.annualNoNumber };
+  const r = rb.build({ decision: { action: C.ACTIONS.SEND, replyType: C.TYPES.RATE_INQUIRY }, extraction: ext, config: F.config });
+  expect(r.body).toMatch(/salary|range|budget/i);
+  expect(r.body).not.toMatch(/\$\s?\d/); // never disclose our own number
+});
+
+test('annual counter states a BASE salary and emphasizes base over bonus', () => {
+  const r = rb.build({ decision: { action: C.ACTIONS.COUNTER, counterRate: 250000 }, extraction: F.extraction.annualOffer, config: F.config });
+  expect(r.body).toMatch(/base/i);
+  expect(r.body).toMatch(/250,?000|250k/i);
+  expect(r.body).not.toMatch(/\/hour/i); // annual, not hourly
+});
+
+test('hourly counter still reads as an hourly rate', () => {
+  const r = rb.build({ decision: { action: C.ACTIONS.COUNTER, counterRate: 90 }, extraction: F.extraction.negotiation, config: F.config });
+  expect(r.body).toMatch(/90/);
+  expect(r.body).toMatch(/hour|hr|\/hr/i);
+});

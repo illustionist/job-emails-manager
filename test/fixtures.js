@@ -6,6 +6,7 @@ const config = {
   bioLine: 'Senior Java/Cloud engineer, contract.',
   criteria: { titles: ['java developer', 'backend engineer'], stack: ['java', 'spring', 'aws'], remoteOnly: true, contractTypes: ['contract'], locations: ['remote', 'us'] },
   rate: { floor: 70, target: 85, ceiling: 95, maxAutoRounds: 3, currency: 'USD', unit: 'hour' },
+  salary: { floor: 185000, target: 235000, ceiling: 300000, maxAutoRounds: 3, currency: 'USD', unit: 'year' },
   employment: {
     types: {
       w2: { allowed: true, multiplier: 1 },
@@ -56,12 +57,18 @@ const extraction = {
   contractor1099: base({ type: C.TYPES.SALARY_NEGOTIATION, mentionsSalary: true, employmentTypes: ['1099'], payRate: { amount: 110, currency: 'USD', unit: 'hour' } }),
   technicalInterview: base({ type: C.TYPES.INTERVIEW_SCHEDULING, wantsCall: true, interviewKind: 'technical', proposedSlots: ['2026-06-25T16:00:00Z'] }),
   recruiterCall: base({ type: C.TYPES.INTERVIEW_SCHEDULING, wantsCall: true, interviewKind: 'recruiter-call', proposedSlots: ['2026-06-22T16:00:00Z'] }),
+  // Compensation: hourly vs annual, with/without a disclosed number.
+  hourlyNoNumber: base({ type: C.TYPES.SALARY_NEGOTIATION, mentionsSalary: true, contract: 'contract', compensationBasis: 'hourly', payRate: null }),
+  annualNoNumber: base({ type: C.TYPES.SALARY_NEGOTIATION, mentionsSalary: true, contract: 'fte', compensationBasis: 'annual', payRate: null }),
+  annualOffer: base({ type: C.TYPES.SALARY_NEGOTIATION, contract: 'fte', compensationBasis: 'annual', payRate: { amount: 200000, currency: 'USD', unit: 'year' } }),
+  annualHighOffer: base({ type: C.TYPES.SALARY_NEGOTIATION, contract: 'fte', compensationBasis: 'annual', payRate: { amount: 260000, currency: 'USD', unit: 'year' } }),
+  annualWithBonus: base({ type: C.TYPES.SALARY_NEGOTIATION, contract: 'fte', compensationBasis: 'annual', payRate: { amount: 210000, currency: 'USD', unit: 'year' }, bonus: 30000 }),
 };
 
 function base(o = {}) {
   return {
     type: C.TYPES.OTHER, company: 'Vendor LLC', endClient: 'Acme Corp', role: 'Java Developer', location: 'Remote',
-    payRate: null, contract: 'contract', employmentTypes: [], wantsCall: false, mentionsSalary: false, requestsId: false,
+    payRate: null, bonus: null, contract: 'contract', compensationBasis: null, employmentTypes: [], wantsCall: false, mentionsSalary: false, requestsId: false,
     hasInlineMatrix: false, handoffSignal: false, interviewKind: null, proposedSlots: [],
     fingerprint: fp(), fitScore: 0.8, confidence: 0.9, ...o,
   };

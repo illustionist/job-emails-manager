@@ -12,9 +12,10 @@ function makePriorityScorer() {
     return i / (ORDER.length - 2); // SUBMITTED maps to 1
   }
 
-  function normRate(rate, cfg) {
+  function normRate(rate, basis, cfg) {
     if (rate == null) return 0;
-    var lo = cfg.rate.floor, hi = cfg.rate.ceiling;
+    var band = (basis === 'year' && cfg.salary) ? cfg.salary : cfg.rate;
+    var lo = band.floor, hi = band.ceiling;
     return Math.max(0, Math.min(1, (rate - lo) / Math.max(1, hi - lo)));
   }
 
@@ -22,7 +23,7 @@ function makePriorityScorer() {
     stageCloseness: stageCloseness,
     score: function (row, cfg) {
       var w = cfg.priorityWeights;
-      var s = w.rate * normRate(row.rate, cfg) + w.closeness * stageCloseness(row.stage) + w.fit * Math.max(0, Math.min(1, row.fitScore || 0));
+      var s = w.rate * normRate(row.rate, row.basis, cfg) + w.closeness * stageCloseness(row.stage) + w.fit * Math.max(0, Math.min(1, row.fitScore || 0));
       return Math.max(0, Math.min(1, s));
     },
     rankRows: function (rows) {

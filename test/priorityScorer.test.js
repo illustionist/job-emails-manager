@@ -22,6 +22,16 @@ test('stageCloseness orders stages monotonically', () => {
   expect(ps.stageCloseness(C.STAGES.INTERVIEW)).toBeLessThan(ps.stageCloseness(C.STAGES.SUBMITTED));
 });
 
+test('annual rates are normalized against the annual band, not the hourly one', () => {
+  const atTarget = ps.score({ rate: 235000, basis: 'year', stage: C.STAGES.INTERVIEW, fitScore: 1 }, F.config);
+  const atFloor = ps.score({ rate: 185000, basis: 'year', stage: C.STAGES.NEW, fitScore: 0.2 }, F.config);
+  expect(atTarget).toBeGreaterThan(atFloor);
+  expect(atTarget).toBeLessThanOrEqual(1);
+  // an annual rate must not saturate the hourly band (which would make every annual role look maxed)
+  const annualRateComponent = ps.score({ rate: 200000, basis: 'year', stage: C.STAGES.NEW, fitScore: 0 }, F.config);
+  expect(annualRateComponent).toBeLessThan(1);
+});
+
 test('rankRows sorts descending by priorityScore', () => {
   const rows = [
     { priorityScore: 0.2 }, { priorityScore: 0.9 }, { priorityScore: 0.5 },

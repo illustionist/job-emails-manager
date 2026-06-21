@@ -9,8 +9,8 @@ function makeNegotiator() {
       var rate = input.rate;
 
       if (offered == null) {
-        // Opening move: ask for their max; propose target as anchor.
-        return { withinBand: true, atOrAboveTarget: false, counterRate: rate.target, reason: 'opening: anchor at target' };
+        // Opening move: get the recruiter to disclose their number first — never reveal ours.
+        return { withinBand: true, atOrAboveTarget: false, askForNumber: true, counterRate: null, reason: 'opening: ask recruiter to disclose their number first' };
       }
       if (offered < rate.floor) {
         return { withinBand: false, atOrAboveTarget: false, counterRate: null, reason: 'offer ' + offered + ' below rateFloor ' + rate.floor };

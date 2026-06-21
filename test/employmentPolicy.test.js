@@ -51,3 +51,10 @@ test('normalizes case/format like "C2C" and "1099 corp"', () => {
   expect(policy.resolve({ employmentTypes: ['C2C'], config: F.config }).allowed).toBe(false);
   expect(policy.resolve({ employmentTypes: ['W-2'], config: F.config }).chosenType).toBe('w2');
 });
+
+test('scales a supplied baseBand (e.g. the annual salary band) instead of the hourly rate', () => {
+  const r = policy.resolve({ employmentTypes: ['w2'], config: F.config, baseBand: F.config.salary });
+  expect(r.band.floor).toBe(185000);
+  expect(r.band.target).toBe(235000);
+  expect(r.band.ceiling).toBe(300000);
+});

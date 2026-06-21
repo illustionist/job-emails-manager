@@ -25,8 +25,10 @@ function makeEmploymentPolicy() {
   }
 
   return {
-    // { employmentTypes:[string], config } -> { allowed, chosenType, band, reason }
+    // { employmentTypes:[string], config, baseBand? } -> { allowed, chosenType, band, reason }
+    // baseBand defaults to the hourly rate band; pass config.salary for annual roles.
     resolve: function (input) {
+      var baseBand = input.baseBand || input.config.rate;
       var emp = input.config.employment;
       var types = emp.types || {};
       var prefer = emp.prefer || Object.keys(types);
@@ -54,7 +56,7 @@ function makeEmploymentPolicy() {
       }
       if (!chosen) chosen = candidates[0];
 
-      var band = scaleBand(input.config.rate, types[chosen].multiplier);
+      var band = scaleBand(baseBand, types[chosen].multiplier);
       return { allowed: true, chosenType: chosen, band: band, reason: 'chose ' + chosen };
     },
   };

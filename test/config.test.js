@@ -34,6 +34,12 @@ test('validateConfig requires an employment block with a W2 type', () => {
   expect(validateConfig(bad).errors.join(' ')).toMatch(/employment/i);
 });
 
+test('validateConfig requires a salary (annual) band with floor < ceiling', () => {
+  const bad = { ...F.config }; delete bad.salary;
+  expect(validateConfig(bad).ok).toBe(false);
+  expect(validateConfig(bad).errors.join(' ')).toMatch(/salary/i);
+});
+
 test('validateConfig requires a calendar block with lead/buffer settings', () => {
   const bad = { ...F.config }; delete bad.calendar;
   expect(validateConfig(bad).ok).toBe(false);

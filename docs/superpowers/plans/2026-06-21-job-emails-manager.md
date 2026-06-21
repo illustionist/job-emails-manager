@@ -3185,3 +3185,11 @@ Built test-first after the initial implementation, per follow-up requirements.
 - Manifest: timezone → `America/New_York`, added `calendar.readonly` scope.
 
 **Config security note:** `anthropic.apiKeyProp` is the NAME of a Script Property (`ANTHROPIC_API_KEY`), never the key itself. A key pasted directly into this field must be rotated.
+
+### Addendum 2: Annual salaries + disclose-first negotiation
+
+- New pure module `src/Compensation.js` — `basisOf(extraction)` returns `'hour'` or `'year'` (from `compensationBasis` → `payRate.unit` → `contract`); `bandFor(config, basis)` selects `config.rate` (hourly) vs `config.salary` (annual).
+- `config.salary = { floor: 185000, target: 235000, ceiling: 300000, ... }` ("+ benefits" is qualitative; the band is **base salary**). `EmploymentPolicy.resolve` now accepts a `baseBand` so the 1099 uplift applies to whichever band is in play.
+- **Disclose-first:** the Negotiator's opening move (no number disclosed) returns `askForNumber` instead of anchoring with our target; `RulesEngine` turns that into a `rate-inquiry` reply that asks the recruiter for their range **without revealing ours**. The `ask-for-details` opener attaches the resume *and* asks for the salary/rate in one email (matching Christian's usual phrasing).
+- **Base over bonus:** negotiation evaluates `payRate.amount` (base only); an attached `bonus` is tracked but never counts toward the band, so a 210k base + 30k bonus still counters toward the 235k base target. Annual counters phrase as "base salary of $X (plus benefits)".
+- Extraction gains `compensationBasis`, `bonus`, and `payRate.unit ∈ {hour, year}`. `PriorityScorer` and `PipelineUpdater` normalize against the correct band by `basis` (annual rates no longer saturate the hourly band); Pipeline gains a `basis` column.

@@ -4,6 +4,13 @@ const F = require('./fixtures');
 
 const neg = makeNegotiator();
 
+test('opening move (no number disclosed) asks the recruiter to disclose first, without revealing our number', () => {
+  const r = neg.counter({ offered: null, vendor: { rounds: 0 }, rate: F.config.rate });
+  expect(r.askForNumber).toBe(true);
+  expect(r.counterRate).toBeNull();
+  expect(r.withinBand).toBe(true);
+});
+
 test('counters toward target when offer is below target but above floor', () => {
   const r = neg.counter({ offered: 75, vendor: { rounds: 0 }, rate: F.config.rate });
   expect(r.withinBand).toBe(true);
